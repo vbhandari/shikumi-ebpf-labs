@@ -1,0 +1,33 @@
+tracepoint:syscalls:sys_enter_connect
+/pid == $1/
+{
+  @start[tid] = nsecs;
+  printf("CONNECT_ENTER tgid=%d tid=%d fd=%d\n", pid, tid, args->fd);
+}
+
+tracepoint:syscalls:sys_exit_connect
+/pid == $1 && @start[tid]/
+{
+  $elapsed_us = (nsecs - @start[tid]) / 1000;
+  printf("CONNECT_EXIT tgid=%d tid=%d ret=%d elapsed_us=%llu\n",
+         pid, tid, args->ret, $elapsed_us);
+  delete(@start[tid]);
+}
+
+interval:s:1
+/@ready == 0/
+{
+  @ready = 1;
+  printf("READY target=%d\n", $1);
+}
+
+interval:s:15
+{
+  exit();
+}
+
+END
+{
+  clear(@start);
+  clear(@ready);
+}

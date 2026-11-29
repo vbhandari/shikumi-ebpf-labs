@@ -1,0 +1,36 @@
+tracepoint:syscalls:sys_enter_getpid
+/pid == $1/
+{
+  @start[tid] = nsecs;
+}
+
+tracepoint:syscalls:sys_exit_getpid
+/pid == $1 && @start[tid]/
+{
+  $elapsed_us = (nsecs - @start[tid]) / 1000;
+  @latency_us = hist($elapsed_us);
+  @samples = count();
+  delete(@start[tid]);
+}
+
+interval:s:1
+/@ready == 0/
+{
+  @ready = 1;
+  printf("READY target=%d\n", $1);
+}
+
+interval:s:12
+{
+  print(@samples);
+  print(@latency_us);
+  clear(@samples);
+  clear(@latency_us);
+  exit();
+}
+
+END
+{
+  clear(@start);
+  clear(@ready);
+}

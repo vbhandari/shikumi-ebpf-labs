@@ -1,0 +1,23 @@
+tracepoint:sched:sched_process_exec
+{
+  @execs[comm] = count();
+}
+
+interval:s:1
+/@ready == 0/
+{
+  @ready = 1;
+  printf("Ready: run /usr/bin/true in another terminal.\n");
+}
+
+interval:s:15
+{
+  print(@execs);
+  clear(@execs);
+  exit();
+}
+
+END
+{
+  clear(@ready);
+}

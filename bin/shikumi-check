@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# shellcheck source=bin/lib.sh
+. "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
+
+PLANNED_LABS=(0.1 1.1 2.1 3.1 4.1 5.1 6.1 7.1 8.1 9.1 10.1 11.1 12.1 13.1)
+
+usage() {
+  say "Usage: bash bin/shikumi-check env | lab ID | all"
+}
+
+clang_has_bpf() {
+  local targets
+  targets="$(clang -print-targets)" || return
+  [[ "$targets" =~ (^|[[:space:]])bpf[[:space:]] ]]
+}
+
+env_report() {
+  local cmd
+  if [[ -r /etc/os-release ]]; then
+    # shellcheck source=/dev/null
+    . /etc/os-release
+    say "OS: ${PRETTY_NAME:-unknown}"
+    if [[ "${ID:-}" == ubuntu && "${VERSION_ID:-}" == 26.04 ]]; then
+      ok "Ubuntu 26.04"
+    else
+      bad "Expected Ubuntu 26.04"
+    fi
+  else
+    bad "Cannot read /etc/os-release"
+  fi
+
+  say "Kernel: $(uname -r) ($(uname -m))"
+  check "x86-64 reference architecture" test "$(uname -m)" = x86_64
+  check "kernel BTF readable" test -r /sys/kernel/btf/vmlinux
+
+  for cmd in git curl jq clang llvm-strip gcc make pkg-config bpftool bpftrace perf go ip ping nsenter iperf3 python3; do
+    check "command available: $cmd" command -v "$cmd"
+  done
+  if command -v clang >/dev/null; then
+    check "clang has a BPF target" clang_has_bpf
+  fi
+  if command -v pkg-config >/dev/null; then
+    check "libbpf development package" pkg-config --exists libbpf
+  fi
+  if command -v bpftool >/dev/null; then
+    check "bpftool runs" bpftool version
+  fi
+
+  if [[ -r /sys/kernel/security/lsm ]]; then
+    printf 'Active LSMs: '
+    if cat /sys/kernel/security/lsm; then
+      printf '\n'
+    else
+      bad "Could not read the active LSM list"
+    fi
+  else
+    say "Active LSMs: unavailable or not readable; Lab 8.1 must probe BPF LSM."
+  fi
+  say "Tool presence does not prove that a program can load or attach."
+  finish
+}
+
+run_lab() {
+  local id="$1" dir
+  dir="$(lab_dir "$id")" || return
+  if [[ ! -f "$dir/check.sh" ]]; then
+    printf 'Lab %s is missing check.sh\n' "$id" >&2
+    return 1
+  fi
+  bash "$dir/check.sh"
+}
+
+case "${1:-}" in
+  env)
+    if [[ $# -ne 1 ]]; then usage >&2; exit 2; fi
+    env_report
+    ;;
+  lab)
+    if [[ $# -ne 2 ]]; then usage >&2; exit 2; fi
+    run_lab "$2"
+    ;;
+  all)
+    if [[ $# -ne 1 ]]; then usage >&2; exit 2; fi
+    failures=0
+    for id in "${PLANNED_LABS[@]}"; do
+      printf '\nLab %s\n' "$id"
+      if ! run_lab "$id"; then
+        failures=$((failures + 1))
+      fi
+    done
+    printf '\nLabs missing or failing: %s\n' "$failures"
+    (( failures == 0 ))
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

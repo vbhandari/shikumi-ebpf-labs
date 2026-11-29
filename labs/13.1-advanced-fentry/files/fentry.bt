@@ -1,0 +1,24 @@
+fentry:vmlinux:__do_sys_getpid
+/pid == $1/
+{
+  @fentry_calls = count();
+}
+
+interval:s:1
+/@ready == 0/
+{
+  @ready = 1;
+  printf("READY target=%d\n", $1);
+}
+
+interval:s:12
+{
+  print(@fentry_calls);
+  clear(@fentry_calls);
+  exit();
+}
+
+END
+{
+  clear(@ready);
+}

@@ -1,0 +1,19 @@
+name: Unprivileged lab checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            bash ca-certificates git jq build-essential clang libbpf-dev libelf-dev pkg-config golang-go
+      - uses: actions/checkout@v4
+      - name: Run unprivileged tests
+        run: bash tests/test-unprivileged.sh

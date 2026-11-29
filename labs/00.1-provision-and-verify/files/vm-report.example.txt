@@ -1,0 +1,5 @@
+os_id=ubuntu
+os_version=26.04
+architecture=x86_64
+kernel=replace-with-running-kernel
+btf=present
