@@ -49,8 +49,9 @@ the selected process and is counted separately.
 
 The target gets `EPERM`, the BPF program counts the denial with no kernel
 field-read errors, and independent reads succeed during and after enforcement.
-If the LSM or hook is unavailable, the exercise fails explicitly; record the
-feature as unsupported or unverified.
+If the LSM or hook is unavailable, the exercise fails explicitly; record it
+in your Lab 1.1 `support.txt` as `bpf_lsm=unsupported: <reason>` or
+`bpf_lsm=unverified: <reason>`.
 
 ## Stretch challenge
 
