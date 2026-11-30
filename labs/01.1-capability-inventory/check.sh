@@ -24,7 +24,7 @@ if [[ -r "$work/support.txt" ]]; then
     bad "Could not inspect support statement"
   fi
   check "tracing supported by the observed event" grep -Fx 'tracing=supported' "$work/support.txt"
-  for key in xdp tcx bpf_lsm; do
+  for key in xdp tcx bpf_lsm fentry; do
     check "$key has a status and any required reason" \
       grep -Eq "^${key}=(supported|unsupported: .+|unverified: .+)$" "$work/support.txt"
   done
