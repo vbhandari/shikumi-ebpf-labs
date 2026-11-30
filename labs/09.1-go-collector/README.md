@@ -25,10 +25,14 @@ it exits nonzero if that queue drops events.
    bash ~/shikumi-ebpf-labs/labs/09.1-go-collector/setup.sh
    cd "${LAB_HOME:-$HOME/labs}/9.1"
    mkdir -p evidence
-   go test ./...
+   set -o pipefail
+   go test ./... 2>&1 | tee evidence/unit-tests.log
    go build -o collector .
    sudo -v
    ```
+
+   Save the unit-test output to `evidence/unit-tests.log`; the lab check
+   verifies from that log that the tests passed.
 
 2. Observe one controlled exec:
 
@@ -72,5 +76,5 @@ The source, module cache, and evidence are retained.
 ## Tested
 
 Ubuntu 26.04.1 x86-64, kernel `7.0.0-42-generic`, Go 1.26.8 and
-`cilium/ebpf` 0.22.0. The unit tests (including the race detector), attachment,
-selected event, JSON check, and repeat cleanup passed.
+`cilium/ebpf` 0.22.0. The unit tests, attachment, selected event, JSON check,
+and repeat cleanup passed.

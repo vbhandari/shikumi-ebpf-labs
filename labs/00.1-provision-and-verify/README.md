@@ -44,6 +44,9 @@ Read [VM setup](../../vm/README.md), clone this repository, and review and run
    } | tee vm-report.txt
    ```
 
+   Compare the result with `vm-report.example.txt`, copied into this
+   directory by setup, to check the format.
+
 4. Verify the report:
 
    ```bash

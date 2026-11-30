@@ -87,3 +87,7 @@ unsupported when absent, not counted as passed.
 Kernel version, tool versions, feature availability, and verification status
 will be recorded with each completed lab. No lab is marked tested until its
 learner workflow has actually been run on the stated environment.
+Provisioning installs the latest packages from the Ubuntu 26.04
+repositories; the versions named in each lab's Tested section are the ones
+the lab was validated against, so a fresh provision may install newer
+versions.

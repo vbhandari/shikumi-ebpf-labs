@@ -7,14 +7,18 @@ roll back, and remove only the lab's pin.
 
 ## Before you start
 
-Complete [Lab 7.1](../07.1-isolated-packet-policy/README.md) and Lab 9.1.
-TCX link updates, `nsenter`, and a mounted bpffs are required. The experiment
-uses only Lab 7.1's isolated veth, never a host or CNI interface. Review
-`lifecycle.sh` before running it. A pinned link can outlive its creating
-process. The manager enters only the network namespace so it retains the
-host's bpffs mount; `ip netns exec` can present a different `/sys` mount.
-Link inspection reports the namespace-relative interface index without
-mistaking it for an unrelated host interface.
+Complete [Lab 7.1](../07.1-isolated-packet-policy/README.md). TCX link
+updates, `nsenter`, and a mounted bpffs are required. bpffs is mounted at
+`/sys/fs/bpf` by `vm/provision.sh`; if it is not mounted, mount it with
+`sudo mount -t bpf bpf /sys/fs/bpf` and make it persistent with the fstab
+entry `bpf /sys/fs/bpf bpf defaults 0 0`. The lifecycle helper checks the
+mount and refuses to proceed without it. The experiment uses only Lab 7.1's
+isolated veth, never a host or CNI interface. Review `lifecycle.sh` before
+running it. A pinned link can outlive its creating process. The manager
+enters only the network namespace so it retains the host's bpffs mount;
+`ip netns exec` can present a different `/sys` mount. Link inspection
+reports the namespace-relative interface index without mistaking it for an
+unrelated host interface.
 
 ## Steps
 

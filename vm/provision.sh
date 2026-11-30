@@ -29,4 +29,23 @@ apt-get install -y --no-install-recommends \
   libbpf-dev libelf-dev zlib1g-dev bpftool bpftrace dwarves linux-perf \
   iproute2 iputils-ping util-linux iperf3 python3 golang-go
 
+# Lab 10.1 pins BPF links under /sys/fs/bpf, so the BPF filesystem must be
+# mounted. Mount it now and persist it across reboots; the mount is
+# idempotent, so rerunning provisioning is safe.
+mkdir -p /sys/fs/bpf
+if ! findmnt -rn -o FSTYPE --target /sys/fs/bpf | grep -qx bpf; then
+  mount -t bpf bpf /sys/fs/bpf
+fi
+if ! grep -Eq '^bpf[[:space:]]+/sys/fs/bpf[[:space:]]+bpf[[:space:]]' /etc/fstab; then
+  printf 'bpf /sys/fs/bpf bpf defaults 0 0\n' >> /etc/fstab
+fi
+
+# Lab 9.1 needs Go 1.25 or newer; fail loudly here instead of letting the
+# Lab 9.1 build fail later with an obscure module error.
+go_version="$(go version 2>/dev/null | awk '{print $3}')" || go_version=""
+if [[ -z "$go_version" || "$(printf '%s\n%s\n' "$go_version" go1.25 | sort -V | head -n 1)" != go1.25 ]]; then
+  echo "Go 1.25 or newer is required; found ${go_version:-not installed}." >&2
+  exit 1
+fi
+
 echo "Packages installed. As your regular user, run: bash bin/shikumi-check env"

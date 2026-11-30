@@ -55,7 +55,15 @@ does not prove a successful relocation or attachment.
    attachment as a successful observation.
 
 3. Copy `core-exec.bpf.o`, `artifact.sha256`, the `core-exec` loader, and
-   `event.h`/`core-exec.c` to a separate work directory on the second VM.
+   `event.h`/`core-exec.c` to the work directory
+   `${LAB_HOME:-$HOME/labs}/3.1` on the second VM, creating it first if
+   needed. Then change into it:
+
+   ```bash
+   mkdir -p "${LAB_HOME:-$HOME/labs}/3.1"
+   cd "${LAB_HOME:-$HOME/labs}/3.1"
+   ```
+
    Verify the SSH host key or use your VM provider's file-transfer mechanism.
    **Do not run `make` or recompile the BPF object on the second VM.** If the
    first loader binary cannot run there, compile only the userspace loader:
@@ -68,9 +76,11 @@ does not prove a successful relocation or attachment.
    across the authorized reboot instead of copying them. Then perform step 4
    without rebuilding the object.
 
-4. On the second kernel, verify and exercise the preserved object:
+4. On the second kernel, change into the work directory and verify and
+   exercise the preserved object:
 
    ```bash
+   cd "${LAB_HOME:-$HOME/labs}/3.1"
    mkdir -p evidence/second
    sha256sum -c artifact.sha256
    sha256sum core-exec.bpf.o | awk '{print $1}' > evidence/second/artifact.sha256

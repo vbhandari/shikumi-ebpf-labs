@@ -33,13 +33,22 @@ namespace while a process still uses it.
    ```bash
    bash ~/shikumi-ebpf-labs/labs/07.1-isolated-packet-policy/network.sh xdp
    bash ~/shikumi-ebpf-labs/labs/07.1-isolated-packet-policy/network.sh tcx
-   bash ~/shikumi-ebpf-labs/bin/shikumi-check lab 7.1
    ```
 
    For each mode, the helper verifies a baseline ping, attaches a BPF link
    only to its own namespace's veth, attempts another ping, waits for the
    short-lived loader to detach, and checks that ping works again. It records
    the policy's drop counter and all ping output under `evidence/`.
+
+   Record the TCX outcome in `support.txt`, copied into your work directory
+   by setup: `tcx=supported` if the TCX run passed, or
+   `tcx=unsupported: <reason>` if the kernel does not support TCX. If TCX
+   is unsupported, the XDP evidence alone satisfies the check.
+
+   ```bash
+   ${EDITOR:-nano} support.txt
+   bash ~/shikumi-ebpf-labs/bin/shikumi-check lab 7.1
+   ```
 
 3. Inspect the bounds checks and compare `XDP_DROP`/`XDP_PASS` with
    `TCX_DROP`/`TCX_PASS`. ARP and non-IPv4/non-ICMP packets are passed; this
@@ -50,7 +59,8 @@ namespace while a process still uses it.
 Both baseline and post-detach pings succeed; while each policy is attached,
 the ping gets no reply and the program counts at least one drop. A failed
 attachment is an error, not proof of enforcement. If TCX is unsupported,
-record that limitation rather than presenting the XDP result as TCX support.
+`support.txt` records `tcx=unsupported: <reason>` and the XDP half alone
+satisfies the check; do not present the XDP result as TCX support.
 
 ## Stretch challenge
 

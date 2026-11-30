@@ -78,7 +78,10 @@ exercise() {
   local mode="$1" ready=0 status
   read_names
   mkdir -p -- "$work/evidence"
-  sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/$mode-before.log"
+  if ! sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/$mode-before.log"; then
+    echo "Baseline ping failed for $mode before attaching the policy; inspect $work/evidence/$mode-before.log." >&2
+    return 1
+  fi
   trap 'if [[ -n "$policy_pid" ]]; then if ! wait "$policy_pid"; then echo "Policy loader failed during cleanup." >&2; fi; fi' EXIT
   sudo ip netns exec "$ns_b" "$work/policy" "$work/policy.bpf.o" "$mode" lab7b 12 \
     > "$work/evidence/$mode-policy.log" 2> "$work/evidence/$mode-policy.err" &
@@ -120,7 +123,10 @@ exercise() {
     echo "The policy did not report a packet drop." >&2
     return 1
   fi
-  sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/$mode-after.log"
+  if ! sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/$mode-after.log"; then
+    echo "Recovery ping failed for $mode after detach; inspect $work/evidence/$mode-after.log." >&2
+    return 1
+  fi
   echo "$mode: baseline passed, ICMP was dropped, and connectivity recovered."
 }
 

@@ -82,7 +82,8 @@ VM with sudo. You will need two terminals connected to the same VM.
    resources owned by your tracer instead of assuming every difference belongs
    to this lab.
 
-5. Edit `support.txt` with what you found for tracing, XDP, TCX, and BPF LSM.
+5. Edit `support.txt` with what you found for tracing, XDP, TCX, BPF LSM,
+   and fentry.
    Record `supported`, `unsupported: reason`, or `unverified: reason` for
    each, keeping the `key=value` format. A successfully observed exec event
    establishes `tracing=supported` for this experiment. State the scope of the

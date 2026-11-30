@@ -4,6 +4,11 @@ set -uo pipefail
 
 work="$LAB_HOME/9.1"
 say "Lab 9.1: Go collector"
+unit_tests_passed() {
+  grep -Eq '^ok[[:space:]]' "$work/evidence/unit-tests.log" &&
+    ! grep -Eq '^(FAIL|--- FAIL)' "$work/evidence/unit-tests.log"
+}
+check "Go unit tests passed" unit_tests_passed
 check "Go collector observed its selected process without userspace drops" \
   jq -s -e '
     (map(select(.type == "ready")) | first | .target) as $target |

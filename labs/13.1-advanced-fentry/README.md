@@ -25,9 +25,13 @@ change; BTF presence or a version number alone does not prove attachment.
    sudo bpftrace -l 'fentry:vmlinux:__do_sys_getpid' | tee evidence/feature.txt
    ```
 
-   If the exact target is absent, record this lab as unsupported on the
-   running kernel. Do not silently substitute a tracepoint and report fentry
-   as working.
+   The workload binary comes from Lab 4.1's work directory
+   (`${LAB_HOME:-$HOME/labs}/4.1`); if you removed that directory after Lab
+   4.1, rerun its setup and build first or the `make` above fails.
+
+   If the exact target is absent, record it in your Lab 1.1 `support.txt`
+   as `fentry=unsupported: <reason>` and stop here. Do not silently
+   substitute a tracepoint and report fentry as working.
 
 2. Attach and trigger 100 calls from one selected process:
 

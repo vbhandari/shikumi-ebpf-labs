@@ -34,6 +34,7 @@ env_report() {
   say "Kernel: $(uname -r) ($(uname -m))"
   check "x86-64 reference architecture" test "$(uname -m)" = x86_64
   check "kernel BTF readable" test -r /sys/kernel/btf/vmlinux
+  check "BPF filesystem mounted at /sys/fs/bpf" test "$(findmnt -rn -o FSTYPE --target /sys/fs/bpf 2>/dev/null)" = bpf
 
   for cmd in git curl jq clang llvm-strip gcc make pkg-config bpftool bpftrace perf go ip ping nsenter iperf3 python3; do
     check "command available: $cmd" command -v "$cmd"
