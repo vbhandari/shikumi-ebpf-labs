@@ -12,7 +12,7 @@ cleanup() {
     "$tmp/3.1/Makefile" "$tmp/3.1/core-exec.c" "$tmp/3.1/core-exec.bpf.c" "$tmp/3.1/event.h" "$tmp/3.1/core-exec" \
     "$tmp/4.1/Makefile" "$tmp/4.1/workload.c" "$tmp/4.1/metrics.c" "$tmp/4.1/metrics.bpf.c" "$tmp/4.1/event.h" "$tmp/4.1/workload" "$tmp/4.1/metrics" "$tmp/4.1/metrics.bpf.o" \
     "$tmp/5.1/Makefile" "$tmp/5.1/connect-attempt.c" "$tmp/5.1/connect.bt" "$tmp/5.1/connect-attempt" \
-    "$tmp/7.1/Makefile" "$tmp/7.1/policy.c" "$tmp/7.1/policy.bpf.c" "$tmp/7.1/policy" "$tmp/7.1/policy.bpf.o" \
+    "$tmp/7.1/Makefile" "$tmp/7.1/policy.c" "$tmp/7.1/policy.bpf.c" "$tmp/7.1/policy" "$tmp/7.1/policy.bpf.o" "$tmp/7.1/support.txt" \
     "$tmp/8.1/Makefile" "$tmp/8.1/guard.c" "$tmp/8.1/guard.bpf.c" "$tmp/8.1/policy.h" "$tmp/8.1/protected.txt" "$tmp/8.1/guard" \
     "$tmp/10.1/Makefile" "$tmp/10.1/manager.c" "$tmp/10.1/versions.bpf.c" "$tmp/10.1/manager" "$tmp/10.1/versions.bpf.o" \
     "$tmp/11.1/Makefile" "$tmp/11.1/bench.c" "$tmp/11.1/bench" \
