@@ -10,7 +10,9 @@ loss accounting, a controlled container, and safe lifecycle cleanup.
 Complete Labs 1-11. The host stage needs cgroup v2 and the exec tracepoint.
 The container stage additionally needs a working Docker Engine, a writable
 local image store, and permission to use `sudo docker`. Docker is optional
-for earlier labs and is not installed by the course provisioner. Review the
+for earlier labs and is not installed by the course provisioner; install it
+from Docker's official Ubuntu guide
+(https://docs.docker.com/engine/install/ubuntu/) before Stage 3. Review the
 scripts before running them on a dedicated VM.
 
 The agent filters **both** one host TGID and one cgroup ID in the kernel.
