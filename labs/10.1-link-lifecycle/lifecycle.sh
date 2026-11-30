@@ -63,7 +63,7 @@ start() {
   [[ -d "$work" ]] || { echo "Run Lab 10.1 setup first." >&2; return 1; }
   network_names
   if [[ "$(findmnt -rn -o FSTYPE --target /sys/fs/bpf)" != bpf ]]; then
-    echo "/sys/fs/bpf is not a BPF filesystem; do not mount it automatically." >&2
+    echo "/sys/fs/bpf is not a BPF filesystem; mount it as described in the Lab 10.1 README." >&2
     return 1
   fi
   pin_dir="/sys/fs/bpf/shikumi10-${UID}-${ns_a##*-}"
@@ -89,10 +89,19 @@ start() {
   fi
   mkdir -p -- "$work/evidence"
   echo "If this step fails, run the Lab 10.1 cleanup script." >&2
-  sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/before.log"
+  if ! sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/before.log"; then
+    echo "Baseline ping failed before attaching the pass policy; inspect $work/evidence/before.log." >&2
+    return 1
+  fi
   sudo nsenter --net="/run/netns/$ns_b" -- "$work/manager" attach "$work/versions.bpf.o" lab7b "$pin_dir/link" pass
-  sudo "$work/manager" show "$pin_dir/link" > "$work/evidence/link-pass.json"
-  sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/pass.log"
+  if ! sudo "$work/manager" show "$pin_dir/link" > "$work/evidence/link-pass.json"; then
+    echo "Link inspection failed after attaching the pass policy." >&2
+    return 1
+  fi
+  if ! sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/pass.log"; then
+    echo "Ping failed while the pass policy was attached; inspect $work/evidence/pass.log." >&2
+    return 1
+  fi
   echo "Pass policy remains attached after its loader exited."
 }
 
@@ -100,7 +109,10 @@ change() {
   local mode="$1" label="$2" status
   read_state require-network
   sudo nsenter --net="/run/netns/$ns_b" -- "$work/manager" update "$work/versions.bpf.o" "$pin_dir/link" "$mode"
-  sudo "$work/manager" show "$pin_dir/link" > "$work/evidence/link-$label.json"
+  if ! sudo "$work/manager" show "$pin_dir/link" > "$work/evidence/link-$label.json"; then
+    echo "Link inspection failed after the $label step." >&2
+    return 1
+  fi
   if [[ "$mode" == drop ]]; then
     if sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/drop.log" 2>&1; then
       status=0
@@ -114,7 +126,10 @@ change() {
     fi
     echo "Upgraded policy dropped the controlled ICMP packet."
   else
-    sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/rollback.log"
+    if ! sudo ip netns exec "$ns_a" ping -n -c 1 -W 1 198.18.7.2 > "$work/evidence/rollback.log"; then
+      echo "Recovery ping failed after rollback; inspect $work/evidence/rollback.log." >&2
+      return 1
+    fi
     echo "Rollback restored connectivity."
   fi
 }
