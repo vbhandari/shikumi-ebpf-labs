@@ -24,6 +24,10 @@ multithreaded workload is reused here, and
    sudo -v
    ```
 
+   The workload sources live in Lab 4.1's work directory
+   (`${LAB_HOME:-$HOME/labs}/4.1`); if you removed that directory after Lab
+   4.1, rerun its setup and build first or the `make` above fails.
+
 2. Start four threads making 100 calls each, after a five-second pause:
 
    ```bash
